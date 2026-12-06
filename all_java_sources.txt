@@ -1,0 +1,2600 @@
+﻿
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\PremiumCalculator.java ====================
+import java.util.Scanner;
+
+public class PremiumCalculator {
+
+
+    enum VehicleType {
+        BIKE(300),
+        CAR(500),
+        TRUCK(800);
+
+        private final int basePremium;
+
+        VehicleType(int basePremium) {
+            this.basePremium = basePremium;
+        }
+
+        public int getBasePremium() {
+            return basePremium;
+        }
+    }
+
+
+    private static final int YOUNG_DRIVER_AGE_LIMIT = 25;
+    private static final double YOUNG_DRIVER_LOADING_PERCENT = 20.0;
+    private static final double EXPERIENCED_DRIVER_LOADING_PERCENT = 10.0;
+    private static final int CLAIM_SURCHARGES_PER_CLAIM = 300;
+
+    public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+
+        try {
+
+            System.out.println("==============================================");
+            System.out.println("        INSURANCE PREMIUM CALCULATOR");
+            System.out.println("==============================================");
+
+            System.out.println("\nPremium Calculation Rules:");
+            System.out.println("----------------------------------------------");
+
+            System.out.println("Vehicle Base Premiums:");
+            for (VehicleType vehicleType : VehicleType.values()) {
+                System.out.println(vehicleType.name()
+                        + " : Rs. "
+                        + vehicleType.getBasePremium());
+            }
+
+            System.out.println("\nAdditional Charges:");
+            System.out.println("Young Driver (Age <= "
+                    + YOUNG_DRIVER_AGE_LIMIT
+                    + ") : +"
+                    + YOUNG_DRIVER_LOADING_PERCENT
+                    + "% of Base Premium");
+
+            System.out.println("Experienced Driver (Age > "
+                    + YOUNG_DRIVER_AGE_LIMIT
+                    + ") : +"
+                    + EXPERIENCED_DRIVER_LOADING_PERCENT
+                    + "% of Base Premium");
+
+            System.out.println("Each Previous Claim : +Rs. "
+                    + CLAIM_SURCHARGES_PER_CLAIM);
+
+            System.out.println("\nInput Requirements:");
+            System.out.println("- Age must be between 18 and 100");
+            System.out.println("- Vehicle Type must be BIKE, CAR, or TRUCK");
+            System.out.println("- Number of Claims cannot be negative");
+            System.out.println("----------------------------------------------");
+
+
+            System.out.print("\nEnter Driver Age: ");
+            int age = scanner.nextInt();
+            scanner.nextLine();
+            validateAge(age);
+
+
+            System.out.print("Enter Vehicle Type (BIKE/CAR/TRUCK): ");
+            String vehicleType = scanner.nextLine();
+            validateVehicleType(vehicleType);
+
+
+            System.out.print("Enter Number of Previous Claims: ");
+            int claims = scanner.nextInt();
+            validateClaims(claims);
+
+            double premium = calculatePremium(age,
+                    vehicleType,
+                    claims);
+
+            int basePremium = getVehicleType(vehicleType)
+                    .getBasePremium();
+
+            System.out.println("\n========== PREMIUM BREAKDOWN ==========");
+            System.out.println("Base Premium : Rs. " + basePremium);
+
+            if (isYoungDriver(age)) {
+
+                double youngDriverCharge =
+                        (basePremium
+                                * YOUNG_DRIVER_LOADING_PERCENT)
+                                / 100;
+
+                System.out.println("Young Driver Loading ("
+                        + YOUNG_DRIVER_LOADING_PERCENT
+                        + "%) : Rs. "
+                        + youngDriverCharge);
+
+            } else {
+
+                double experiencedDriverCharge =
+                        (basePremium
+                                * EXPERIENCED_DRIVER_LOADING_PERCENT)
+                                / 100;
+
+                System.out.println("Experienced Driver Loading ("
+                        + EXPERIENCED_DRIVER_LOADING_PERCENT
+                        + "%) : Rs. "
+                        + experiencedDriverCharge);
+            }
+
+            System.out.println("Claims Loading ("
+                    + claims
+                    + " x Rs. "
+                    + CLAIM_SURCHARGES_PER_CLAIM
+                    + ") : Rs. "
+                    + (claims * CLAIM_SURCHARGES_PER_CLAIM));
+
+            System.out.println("---------------------------------------");
+            System.out.println("Final Premium : Rs. " + premium);
+
+        } catch (IllegalArgumentException e) {
+
+            System.out.println("\nValidation Error: " + e.getMessage());
+
+        } catch (Exception e) {
+
+            System.out.println("\nUnexpected Error: " + e.getMessage());
+
+        } finally {
+
+            System.out.println("\nProcess Completed.");
+            scanner.close();
+        }
+    }
+
+    public static double calculatePremium(
+            int age,
+            String vehicleType,
+            int numberOfClaims) {
+
+        int basePremium = getVehicleType(vehicleType)
+                .getBasePremium();
+
+        double finalPremium = basePremium;
+
+        if (isYoungDriver(age)) {
+
+            finalPremium +=
+                    (basePremium
+                            * YOUNG_DRIVER_LOADING_PERCENT)
+                            / 100;
+
+        } else {
+
+            finalPremium +=
+                    (basePremium
+                            * EXPERIENCED_DRIVER_LOADING_PERCENT)
+                            / 100;
+        }
+
+        finalPremium +=
+                numberOfClaims
+                        * CLAIM_SURCHARGES_PER_CLAIM;
+
+        return finalPremium;
+    }
+
+    public static VehicleType getVehicleType(String vehicleType) {
+
+        try {
+            return VehicleType.valueOf(
+                    vehicleType.trim().toUpperCase());
+        } catch (Exception e) {
+            throw new IllegalArgumentException(
+                    "Invalid Vehicle Type. Allowed values are BIKE, CAR, and TRUCK.");
+        }
+    }
+
+    public static boolean isYoungDriver(int age) {
+        return age <= YOUNG_DRIVER_AGE_LIMIT;
+    }
+
+
+    public static void validateAge(int age) {
+
+        if (age < 0) {
+            throw new IllegalArgumentException(
+                    "Age cannot be negative.");
+        }
+
+        if (age < 18 || age > 100) {
+            throw new IllegalArgumentException(
+                    "Age must be between 18 and 100.");
+        }
+    }
+
+    public static void validateVehicleType(String vehicleType) {
+
+        if (vehicleType == null
+                || vehicleType.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Vehicle Type cannot be null or empty.");
+        }
+
+
+        getVehicleType(vehicleType);
+    }
+
+    public static void validateClaims(int claims) {
+
+        if (claims < 0) {
+            throw new IllegalArgumentException(
+                    "Number of Claims cannot be negative.");
+        }
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\app\ExceptionDemo.java ====================
+package app;
+
+import model.Customer;
+import model.PolicyDetail;
+import service.PolicyRegister;
+import service.PolicyFactory;
+import service.PremiumCalculable;
+import service.StandardPremiumCalculator;
+
+import exception.PolicyBusinessException;
+import exception.PolicyNotFoundException;
+import exception.InvalidPolicyDataException;
+
+import java.time.LocalDate;
+
+public class ExceptionDemo {
+
+    public static void main(String[] args) {
+
+        PremiumCalculable calculator = new StandardPremiumCalculator();
+        PolicyRegister register = new PolicyRegister(calculator);
+
+        // Injected "today" so renewal-window results are reproducible,
+        // independent of the real system date.
+        LocalDate today = LocalDate.of(2026, 7, 25);
+
+        PolicyDetail carPolicy = null;
+
+        System.out.println("--- Creating policies ---");
+
+        // 1) A GOOD policy: created, registered, and priced
+        try {
+
+            carPolicy = PolicyFactory.createCarPolicy(
+                    "POL-1001",
+                    new Customer("Ravi", 22),
+                    1,                              // claims history
+                    LocalDate.of(2026, 9, 30),      // expiry (future)
+                    "KA-05-1234"
+            );
+
+            register.add(carPolicy);                // register on success
+
+            System.out.println(carPolicy.getPolicyDetails());
+            System.out.println("Premium: " + calculator.calculatePremium(carPolicy));
+
+        } catch (PolicyBusinessException e) {
+            printRefusal(e);
+        } finally {
+            System.out.println("AUDIT: create POL-1001 -> "
+                    + (carPolicy != null ? "OK" : "FAILED"));
+        }
+
+        // 2) A 19-year-old TRUCK driver: refused (truck-only rule)
+        try {
+
+            PolicyDetail badTruck = PolicyFactory.createTruckPolicy(
+                    "POL-1002",
+                    new Customer("Imran", 19),
+                    0,
+                    LocalDate.of(2026, 12, 1),
+                    8.0
+            );
+
+            register.add(badTruck);
+            System.out.println(badTruck.getPolicyDetails());
+            System.out.println("AUDIT: create POL-1002 -> OK");
+
+        } catch (PolicyBusinessException e) {
+            printRefusal(e);
+            System.out.println("AUDIT: create POL-1002 -> FAILED");
+        }
+
+        // ---------------------------------------------------------
+        System.out.println("\n--- Register ---");
+
+        System.out.println("POL-1001 registered");   // already added above
+
+        // 3) Duplicate policy number: refused
+        try {
+            register.add(carPolicy);   // same number again
+        } catch (PolicyBusinessException e) {
+            printRefusal(e);
+        }
+
+        // 4) Lookup a number that does not exist: refused (checked exception)
+        try {
+            register.findByNumber("POL-9999");
+        } catch (PolicyNotFoundException e) {
+            System.out.println("REFUSED [" + e.getClass().getSimpleName()
+                    + "] " + e.getPolicyNumber() + ": " + e.getMessage());
+        }
+
+        // ---------------------------------------------------------
+        System.out.println("\n--- Renewal ---");
+
+        // 5) Renew too early: refused, says how many days early
+        try {
+            System.out.println("renew POL-1001 on " + today);
+            carPolicy.renew(today);                 // opens 2026-08-31
+        } catch (PolicyBusinessException e) {
+            printRefusal(e);
+        } finally {
+            System.out.println("AUDIT: renew POL-1001 -> FAILED");
+        }
+
+        // 6) Renew with 3+ claims: refused -> underwriting
+        carPolicy.recordClaim();
+        carPolicy.recordClaim();
+        System.out.println("recordClaim() x2 -> claims is now "
+                + carPolicy.getPreviousClaimCount());
+
+        try {
+            LocalDate inWindow = LocalDate.of(2026, 9, 15);   // within 30-day window
+            System.out.println("renew POL-1001 on " + inWindow);
+            carPolicy.renew(inWindow);
+        } catch (PolicyBusinessException e) {
+            printRefusal(e);
+        } finally {
+            System.out.println("AUDIT: renew POL-1001 -> FAILED");
+        }
+
+        // ---------------------------------------------------------
+        System.out.println("\n--- Status ---");
+
+        // 7) Expire then try to renew: refused (illegal status change)
+        carPolicy.expire();
+        System.out.println("expire() -> status is now " + carPolicy.getStatus());
+
+        try {
+            carPolicy.renew(LocalDate.of(2026, 9, 15));
+        } catch (PolicyBusinessException e) {
+            printRefusal(e);
+        } finally {
+            System.out.println("AUDIT: renew POL-1001 -> FAILED");
+        }
+
+        // ---------------------------------------------------------
+        // BONUS: exception chaining demo (Step 12)
+        System.out.println("\n--- Chained exception ---");
+        try {
+            parseEngineCc("POL-1003", "abc");   // not a number
+        } catch (PolicyBusinessException e) {
+            printRefusal(e);
+            System.out.println("   caused by -> " + e.getCause());
+        }
+
+        // The whole point: program survived every failure.
+        System.out.println("\nProgram finished normally.");
+    }
+
+    // one place that formats a business-rule refusal
+    private static void printRefusal(PolicyBusinessException e) {
+        System.out.println("REFUSED [" + e.getClass().getSimpleName()
+                + "] " + e.getPolicyNumber() + ": " + e.getMessage());
+    }
+
+    // demonstrates wrapping NumberFormatException as the cause
+    private static void parseEngineCc(String policyNum, String text) {
+        try {
+            Integer.parseInt(text);
+        } catch (NumberFormatException nfe) {
+            throw new InvalidPolicyDataException(
+                    policyNum,
+                    "engine CC must be a number, got '" + text + "'",
+                    nfe            // original kept as the cause
+            );
+        }
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\app\PremiumCalculatorApp.java ====================
+package app;
+
+import model.Customer;
+import model.PolicyDetail;
+import model.VehicleType;
+import service.PolicyValidator;
+import service.PolicyRegister;
+import service.PolicyFactory;
+import service.PremiumCalculable;
+import service.StandardPremiumCalculator;
+import service.NoClaimBonusCalculator;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.Optional;
+import exception.InvalidPolicyDataException;
+import exception.PolicyBusinessException;
+import exception.PolicyNotFoundException;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Scanner;
+
+public class PremiumCalculatorApp {
+
+    private static final int MINIMUM_TRUCK_DRIVER_AGE = 21;
+    private static final LocalDate REFERENCE_DATE = LocalDate.of(2026, 8, 9);
+
+    private final Scanner scanner = new Scanner(System.in);
+    private final PolicyValidator validator = new PolicyValidator();
+    private final PolicyRegister register;
+    private final PremiumCalculable standardCalculator;
+    private final PremiumCalculable noClaimCalculator;
+
+    public PremiumCalculatorApp() {
+        this.standardCalculator = new StandardPremiumCalculator();
+        this.noClaimCalculator = new NoClaimBonusCalculator(standardCalculator);
+        this.register = new PolicyRegister(noClaimCalculator);
+    }
+
+    public static void main(String[] args) {
+        new PremiumCalculatorApp().run();
+    }
+
+    public void run() {
+
+        printBanner();
+        seedData();
+
+        while (true) {
+
+            printMenu();
+
+            int choice = readInt("Enter Choice : ");
+
+            switch (choice) {
+
+                case 1:
+                    handleAddPolicy();
+                    break;
+
+                case 2:
+                    handleRecordClaim();
+                    break;
+
+                case 3:
+                    handleExpirePolicy();
+                    break;
+
+                case 4:
+                    handleRenewPolicy();
+                    break;
+
+                case 5:
+                    handleShowPolicy();
+                    break;
+
+                case 6:
+                    handleShowPremium();
+                    break;
+
+                case 7:
+                    handleViewByCustomer();
+                    break;
+
+                case 8:
+                    handleViewByVehicleType();
+                    break;
+
+                case 9:
+                    handleViewExpiringSoon();
+                    break;
+
+                case 10:
+                    handleViewSummary();
+                    break;
+
+                case 11:
+                    handleFindSimilarPolicyHolders();
+                    break;
+
+                case 12:
+                    handleTotalPremiumForVehicleType();
+                    break;
+
+                case 13:
+                    handleCountPoliciesByVehicleType();
+                    break;
+
+                case 14:
+                    handlePoliciesExpiringWithin();
+                    break;
+
+                case 15:
+                    handleCustomerWithMostPolicies();
+                    break;
+
+                case 16:
+                    handleTop5ByPremium();
+                    break;
+
+                case 17:
+                    System.out.println("Application Closed");
+                    scanner.close();
+                    return;
+
+                default:
+                    System.out.println("Invalid Choice");
+            }
+        }
+    }
+
+    private void printBanner() {
+
+        System.out.println("================================================");
+        System.out.println("      INSURANCE PREMIUM CALCULATOR");
+        System.out.println("================================================");
+
+        System.out.println("\nVEHICLE BASE PREMIUMS");
+        System.out.println("--------------------------------");
+        System.out.println("BIKE  : Rs. 300");
+        System.out.println("CAR   : Rs. 500");
+        System.out.println("TRUCK : Rs. 800");
+
+        System.out.println("\nPREMIUM RULES");
+        System.out.println("--------------------------------");
+        System.out.println("Age <= 25  : +20% Loading");
+        System.out.println("Age > 25   : +0% Loading");
+        System.out.println("Each Claim : +Rs. 150");
+        System.out.println("No Claim Bonus : 10% Discount");
+    }
+
+    private void handleAddPolicy() {
+
+        System.out.println("\n========== ADD POLICY ==========");
+
+        String policyNum = readPolicyNumber();
+        String customerName = readLine("Customer Name : ");
+        VehicleType vehicleType = readVehicleType(policyNum);
+        int customerAge = readCustomerAge(policyNum, vehicleType);
+        Customer customer = new Customer(customerName, customerAge);
+        int previousClaims = readPreviousClaims();
+        LocalDate expiryDate = readExpiryDate(policyNum);
+
+        try {
+
+            PolicyDetail newPolicy = buildPolicy(
+                    policyNum,
+                    customer,
+                    vehicleType,
+                    previousClaims,
+                    expiryDate
+            );
+
+            register.add(newPolicy);
+            System.out.println("Policy Added Successfully");
+
+        } catch (PolicyBusinessException e) {
+
+            printRefusal(e);
+
+            if (e.getCause() != null) {
+                System.out.println("   caused by -> " + e.getCause());
+            }
+        }
+    }
+
+    private String readPolicyNumber() {
+
+        while (true) {
+
+            try {
+
+                String policyNum = readLine("Policy Number : ");
+                validator.validatePolicyNumber(policyNum);
+                return policyNum;
+
+            } catch (InvalidPolicyDataException e) {
+                printRefusal(e);
+            }
+        }
+    }
+
+    private VehicleType readVehicleType(String policyNum) {
+
+        while (true) {
+
+            try {
+
+                String input = readLine("Vehicle Type (BIKE/CAR/TRUCK): ");
+                return VehicleType.valueOf(input.trim().toUpperCase());
+
+            } catch (IllegalArgumentException e) {
+                System.out.println(
+                        "REFUSED [InvalidPolicyDataException] "
+                                + policyNum
+                                + ": vehicle type must be BIKE, CAR or TRUCK"
+                );
+            }
+        }
+    }
+
+    private int readCustomerAge(String policyNum, VehicleType vehicleType) {
+
+        while (true) {
+
+            try {
+
+                int customerAge = readInt("Customer Age : ");
+                validator.validateAge(customerAge);
+
+                if (vehicleType == VehicleType.TRUCK
+                        && customerAge < MINIMUM_TRUCK_DRIVER_AGE) {
+
+                    throw new InvalidPolicyDataException(
+                            policyNum,
+                            "a truck policy needs a driver of at least "
+                                    + MINIMUM_TRUCK_DRIVER_AGE
+                                    + ", this driver is " + customerAge
+                    );
+                }
+
+                return customerAge;
+
+            } catch (InvalidPolicyDataException e) {
+                printRefusal(e);
+            }
+        }
+    }
+
+    private int readPreviousClaims() {
+
+        while (true) {
+
+            try {
+
+                int previousClaims = readInt("Previous Claim Count : ");
+                validator.validateClaimCount(previousClaims);
+                return previousClaims;
+
+            } catch (InvalidPolicyDataException e) {
+                printRefusal(e);
+            }
+        }
+    }
+
+    private LocalDate readExpiryDate(String policyNum) {
+
+        while (true) {
+
+            try {
+
+                String input = readLine("Expiry Date (yyyy-MM-dd): ");
+                LocalDate expiryDate = LocalDate.parse(input.trim());
+
+                if (expiryDate.isBefore(LocalDate.now())) {
+
+                    throw new InvalidPolicyDataException(
+                            policyNum,
+                            "expiry date cannot be in the past, got " + expiryDate
+                    );
+                }
+
+                return expiryDate;
+
+            } catch (DateTimeParseException e) {
+
+                System.out.println(
+                        "REFUSED [InvalidPolicyDataException] "
+                                + policyNum
+                                + ": date must be in yyyy-MM-dd format"
+                );
+
+            } catch (InvalidPolicyDataException e) {
+                printRefusal(e);
+            }
+        }
+    }
+
+    private PolicyDetail buildPolicy(String policyNum,
+                                     Customer customer,
+                                     VehicleType vehicleType,
+                                     int previousClaims,
+                                     LocalDate expiryDate) {
+
+        switch (vehicleType) {
+
+            case CAR:
+
+                String registrationNumber = readLine("Registration Number : ");
+                return PolicyFactory.createCarPolicy(
+                        policyNum,
+                        customer,
+                        previousClaims,
+                        expiryDate,
+                        registrationNumber
+                );
+
+            case BIKE:
+
+                int engineCC = readEngineCC(policyNum);
+                return PolicyFactory.createBikePolicy(
+                        policyNum,
+                        customer,
+                        previousClaims,
+                        expiryDate,
+                        engineCC
+                );
+
+            case TRUCK:
+
+                double loadCapacity = readLoadCapacity(policyNum);
+                return PolicyFactory.createTruckPolicy(
+                        policyNum,
+                        customer,
+                        previousClaims,
+                        expiryDate,
+                        loadCapacity
+                );
+
+            default:
+                throw new InvalidPolicyDataException(
+                        policyNum,
+                        "unsupported vehicle type: " + vehicleType
+                );
+        }
+    }
+
+    private int readEngineCC(String policyNum) {
+
+        while (true) {
+
+            try {
+
+                String engineText = readLine("Engine CC : ");
+                return Integer.parseInt(engineText.trim());
+
+            } catch (NumberFormatException nfe) {
+
+                System.out.println(
+                        "REFUSED [InvalidPolicyDataException] "
+                                + policyNum
+                                + ": engine CC must be a number"
+                );
+            }
+        }
+    }
+
+    private double readLoadCapacity(String policyNum) {
+
+        while (true) {
+
+            try {
+
+                String loadText = readLine("Load Capacity (Tons) : ");
+                return Double.parseDouble(loadText.trim());
+
+            } catch (NumberFormatException nfe) {
+
+                System.out.println(
+                        "REFUSED [InvalidPolicyDataException] "
+                                + policyNum
+                                + ": load capacity must be a number"
+                );
+            }
+        }
+    }
+
+            // ---------- Expiry Date ----------
+            LocalDate expiryDate;
+
+    private void printMenu() {
+
+        System.out.println("\n========== POLICY MENU ==========");
+        System.out.println("1. Add Policy");
+        System.out.println("2. Record Claim");
+        System.out.println("3. Expire Policy");
+        System.out.println("4. Renew Policy");
+        System.out.println("5. Show Policy");
+        System.out.println("6. Show Premium");
+        System.out.println("7. View Policies By Customer");
+        System.out.println("8. View Policies By Vehicle Type");
+        System.out.println("9. View Policies Expiring Soon");
+        System.out.println("10. View Premium Summary By Vehicle Type");
+        System.out.println("11. Find Similar Policy Holders");
+        System.out.println("12. Total Premium For Vehicle Type");
+        System.out.println("13. Count Policies By Vehicle Type");
+        System.out.println("14. Policies Expiring Within N Days");
+        System.out.println("15. Customer With Most Policies");
+        System.out.println("16. Top 5 Policies By Premium");
+        System.out.println("17. Exit");
+    }
+
+    private void handleRecordClaim() {
+
+        try {
+
+            PolicyDetail selectedPolicy = readSelectedPolicy();
+            selectedPolicy.recordClaim();
+
+            System.out.println("Claim Added Successfully");
+            System.out.println("Claims : " + selectedPolicy.getPreviousClaimCount());
+
+        } catch (PolicyNotFoundException | PolicyBusinessException e) {
+            printRefusal(e);
+        }
+    }
+
+    private void handleExpirePolicy() {
+
+        try {
+
+            PolicyDetail selectedPolicy = readSelectedPolicy();
+            selectedPolicy.expire();
+
+            System.out.println("Policy Expired");
+            System.out.println("Status : " + selectedPolicy.getStatus());
+
+        } catch (PolicyNotFoundException | PolicyBusinessException e) {
+            printRefusal(e);
+        }
+    }
+
+    private void handleRenewPolicy() {
+
+        try {
+
+            PolicyDetail selectedPolicy = readSelectedPolicy();
+            LocalDate today = readTodayDate();
+
+            selectedPolicy.renew(today);
+
+            System.out.println("Policy Renewed");
+            System.out.println("Status : " + selectedPolicy.getStatus());
+
+        } catch (PolicyNotFoundException | PolicyBusinessException e) {
+            printRefusal(e);
+        }
+    }
+
+    private void handleShowPolicy() {
+
+        try {
+
+            PolicyDetail selectedPolicy = readSelectedPolicy();
+            System.out.println(selectedPolicy.getPolicyDetails());
+
+        } catch (PolicyNotFoundException | PolicyBusinessException e) {
+            printRefusal(e);
+        }
+    }
+
+    private void handleShowPremium() {
+
+        try {
+
+            PolicyDetail selectedPolicy = readSelectedPolicy();
+            System.out.println("Premium: " + noClaimCalculator.calculatePremium(selectedPolicy));
+
+        } catch (PolicyNotFoundException | PolicyBusinessException e) {
+            printRefusal(e);
+        }
+    }
+
+    private void handleViewByCustomer() {
+
+        String customerName = readLine("Enter Customer Name : ");
+        List<PolicyDetail> policies = register.findByCustomer(customerName);
+
+        if (policies.isEmpty()) {
+            System.out.println("No policies found for customer: " + customerName);
+            return;
+        }
+
+        System.out.println("\nPolicies for " + customerName + ":");
+
+        for (PolicyDetail policy : policies) {
+            System.out.println(policy.getPolicyDetails());
+        }
+    }
+
+    private void handleViewByVehicleType() {
+
+        VehicleType vehicleType = readVehicleTypeForLookup();
+        List<PolicyDetail> policies = register.findByVehicleType(vehicleType);
+
+        if (policies.isEmpty()) {
+            System.out.println("No policies found for vehicle type: " + vehicleType);
+            return;
+        }
+
+        System.out.println("\n" + vehicleType + " Book:");
+
+        for (PolicyDetail policy : policies) {
+            System.out.println(policy.getPolicyDetails());
+        }
+    }
+
+    private void handleViewExpiringSoon() {
+
+        int days = readInt("Enter number of days : ");
+        LocalDate today = readTodayDate();
+
+        List<PolicyDetail> expiringSoon = register.findExpiringWithin(days, today);
+
+        if (expiringSoon.isEmpty()) {
+            System.out.println("No policies expiring in the next " + days + " days.");
+            return;
+        }
+
+        System.out.println("\nPolicies expiring within " + days + " days:");
+
+        for (PolicyDetail policy : expiringSoon) {
+            System.out.println(policy.getPolicyDetails());
+        }
+    }
+
+    private void handleViewSummary() {
+
+        Map<VehicleType, Double> summary = register.totalPremiumByVehicleType();
+
+        System.out.println("\n========== PREMIUM SUMMARY BY VEHICLE TYPE ==========");
+
+        for (Map.Entry<VehicleType, Double> entry : summary.entrySet()) {
+            System.out.println(entry.getKey() + " : Rs." + entry.getValue());
+        }
+    }
+
+    private PolicyDetail readSelectedPolicy() throws PolicyNotFoundException {
+
+        String number = readLine("Enter Policy Number : ");
+        return register.findByPolicyNumber(number)
+                .orElseThrow(() -> new PolicyNotFoundException(number, "no policy with this number"));
+    }
+
+    private VehicleType readVehicleTypeForLookup() {
+
+        while (true) {
+
+            try {
+
+                String input = readLine("Enter Vehicle Type (BIKE/CAR/TRUCK): ");
+                return VehicleType.valueOf(input.trim().toUpperCase());
+
+            } catch (IllegalArgumentException e) {
+                System.out.println("Invalid vehicle type. Must be BIKE, CAR or TRUCK.");
+            }
+        }
+    }
+
+    private LocalDate readTodayDate() {
+
+        try {
+
+            String input = readLine("Enter Today's Date (yyyy-MM-dd): ");
+            return LocalDate.parse(input.trim());
+
+        } catch (DateTimeParseException e) {
+
+            System.out.println("Invalid date format. Using system date instead.");
+            return LocalDate.now();
+        }
+    }
+
+    private String readLine(String prompt) {
+
+        System.out.print(prompt);
+        return scanner.nextLine();
+    }
+
+    private int readInt(String prompt) {
+
+        while (true) {
+
+            try {
+
+                System.out.print(prompt);
+                int value = scanner.nextInt();
+                scanner.nextLine();
+                return value;
+
+            } catch (Exception e) {
+
+                System.out.println("Invalid input. Please enter a whole number.");
+                scanner.nextLine();
+            }
+        }
+    }
+
+    private void printRefusal(Exception e) {
+
+        String policyNumber = "unknown";
+
+        if (e instanceof PolicyBusinessException) {
+            policyNumber = ((PolicyBusinessException) e).getPolicyNumber();
+        } else if (e instanceof PolicyNotFoundException) {
+            policyNumber = ((PolicyNotFoundException) e).getPolicyNumber();
+        }
+
+        System.out.println(
+                "REFUSED [" + e.getClass().getSimpleName() + "] "
+                        + policyNumber + ": " + e.getMessage()
+        );
+    }
+
+    private void seedData() {
+
+        register.add(PolicyFactory.createCarPolicy(
+                "POL-2001",
+                new Customer("Ravi Kumar", 22),
+                1,
+                LocalDate.of(2026, 8, 15),
+                "KA-05-1234"
+        ));
+
+        register.add(PolicyFactory.createTruckPolicy(
+                "POL-2002",
+                new Customer("Ravi Kumar", 22),
+                0,
+                LocalDate.of(2026, 9, 1),
+                12.5
+        ));
+
+        register.add(PolicyFactory.createBikePolicy(
+                "POL-2003",
+                new Customer("Meena Iyer", 34),
+                2,
+                LocalDate.of(2026, 8, 20),
+                150
+        ));
+
+        register.add(PolicyFactory.createCarPolicy(
+                "POL-2004",
+                new Customer("Ajay Verma", 41),
+                0,
+                LocalDate.of(2027, 1, 10),
+                "MH-12-5678"
+        ));
+
+        register.add(PolicyFactory.createBikePolicy(
+                "POL-2005",
+                new Customer("Sneha Rao", 29),
+                0,
+                LocalDate.of(2026, 8, 25),
+                125
+        ));
+
+        register.add(PolicyFactory.createCarPolicy(
+                "POL-2006",
+                new Customer("Ravi Kumar", 22),
+                3,
+                LocalDate.of(2026, 12, 1),
+                "TN-09-9012"
+        ));
+
+        System.out.println("\nSeed data loaded: " + register.size() + " policies");
+    }
+
+
+    private void handleFindSimilarPolicyHolders() {
+
+        try {
+
+            PolicyDetail selectedPolicy = readSelectedPolicy();
+            String customerName = selectedPolicy.getCustomer().getCustomerName();
+
+            List<PolicyDetail> similarPolicies = register.findSimilarPolicyHolders(
+                    selectedPolicy.getPolicyNum()
+            );
+
+            if (similarPolicies.isEmpty()) {
+                System.out.println(
+                        "No other customers share the same vehicle-type pattern as "
+                                + customerName
+                );
+                return;
+            }
+
+            System.out.println(
+                    "\nOther customers with the same vehicle-type pattern as "
+                            + customerName + ":"
+            );
+
+            for (PolicyDetail policy : similarPolicies) {
+                System.out.println(policy.getPolicyDetails());
+            }
+
+        } catch (PolicyNotFoundException | PolicyBusinessException e) {
+            printRefusal(e);
+        }
+    }
+
+    private void handleTotalPremiumForVehicleType() {
+
+        VehicleType vehicleType = readVehicleTypeForLookup();
+        double total = register.totalPremiumForVehicleType(vehicleType);
+        System.out.println(vehicleType + ": " + total);
+    }
+
+    private void handleCountPoliciesByVehicleType() {
+
+        Map<VehicleType, Long> counts = register.countPoliciesByVehicleType();
+
+        System.out.println("\n========== POLICY COUNT BY VEHICLE TYPE ==========");
+        counts.forEach((vehicleType, count) ->
+                System.out.println(vehicleType + " : " + count)
+        );
+    }
+
+    private void handlePoliciesExpiringWithin() {
+
+        int days = readInt("Enter number of days : ");
+        List<PolicyDetail> expiringSoon = register.policiesExpiringWithin(days, REFERENCE_DATE);
+
+        if (expiringSoon.isEmpty()) {
+            System.out.println("No policies expiring in the next " + days + " days.");
+            return;
+        }
+
+        System.out.println("\nPolicies expiring within " + days + " days of " + REFERENCE_DATE + ":");
+        expiringSoon.forEach(policy ->
+                System.out.println(policy.getPolicyNum()
+                        + " | " + policy.getCustomer().getCustomerName()
+                        + " | " + policy.getVehicleType()
+                        + " | expires " + policy.getExpiryDate())
+        );
+    }
+
+    private void handleCustomerWithMostPolicies() {
+
+        Optional<String> customer = register.customerWithMostPolicies();
+
+        customer.ifPresentOrElse(
+                name -> {
+                    long count = register.findByCustomerName(name).size();
+                    System.out.println(name + " (" + count + " policies)");
+                },
+                () -> System.out.println("No customers found.")
+        );
+    }
+
+    private void handleTop5ByPremium() {
+
+        List<PolicyDetail> top5 = register.top5ByPremium();
+
+        System.out.println("\n========== TOP 5 PREMIUMS ==========");
+        top5.forEach(policy ->
+                System.out.println(policy.getPolicyNum()
+                        + " | " + policy.getCustomer().getCustomerName()
+                        + " | " + policy.getVehicleType()
+                        + " | Claims: " + policy.getPreviousClaimCount()
+                        + " -> " + noClaimCalculator.calculatePremium(policy))
+        );
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\app\StreamPractice.java ====================
+package app;
+
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public class StreamPractice {
+
+    public static boolean isAnagram(String s1, String s2) {
+        var map1 = s1.chars()
+                .mapToObj(c -> (char) c)
+                .collect(Collectors.groupingBy(
+                        Function.identity(),
+                        Collectors.counting()));
+
+        var map2 = s2.chars()
+                .mapToObj(c -> (char) c)
+                .collect(Collectors.groupingBy(
+                        Function.identity(),
+                        Collectors.counting()));
+
+        return map1.equals(map2);
+    }
+
+    public static void main(String[] args){
+
+        System.out.println(isAnagram("listen", "silent")); // true
+        System.out.println(isAnagram("hello", "world")); // false
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\exception\DuplicatePolicyNumberException.java ====================
+package exception;
+
+public class DuplicatePolicyNumberException extends PolicyBusinessException {
+    public DuplicatePolicyNumberException(String policyNumber, String message) {
+        super(policyNumber, message);
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\exception\IllegalStatusChangeException.java ====================
+package exception;
+
+public class IllegalStatusChangeException extends PolicyBusinessException {
+
+    public IllegalStatusChangeException(String policyNumber, String message) {
+        super(policyNumber, message);
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\exception\InvalidPolicyDataException.java ====================
+package exception;
+
+public class InvalidPolicyDataException extends PolicyBusinessException {
+
+    public InvalidPolicyDataException(String policyNumber, String message) {
+        super(policyNumber, message);
+    }
+
+    // needed for chaining (NumberFormatException wrap)
+    public InvalidPolicyDataException(String policyNumber, String message, Throwable cause) {
+        super(policyNumber, message, cause);
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\exception\PolicyBusinessException.java ====================
+package exception;
+
+
+public abstract class PolicyBusinessException extends RuntimeException {
+
+    private final String policyNumber;
+
+    public PolicyBusinessException(String policyNumber, String message) {
+        super(message);
+        this.policyNumber = policyNumber;
+    }
+
+    public PolicyBusinessException(String policyNumber, String message, Throwable cause) {
+        super(message, cause);
+        this.policyNumber = policyNumber;
+    }
+
+    public String getPolicyNumber() {
+        return policyNumber;
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\exception\PolicyNotFoundException.java ====================
+package exception;
+
+public class PolicyNotFoundException extends Exception {
+
+    private final String policyNumber;
+
+    public PolicyNotFoundException(String policyNumber, String message) {
+        super(message);
+        this.policyNumber = policyNumber;
+    }
+
+    public String getPolicyNumber() {
+        return policyNumber;
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\exception\RenewalNotAllowedException.java ====================
+package exception;
+
+public class RenewalNotAllowedException extends PolicyBusinessException {
+    public RenewalNotAllowedException(String policyNumber, String message) {
+        super(policyNumber, message);
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\model\BikePolicy.java ====================
+package model;
+
+import java.time.LocalDate;
+
+public class BikePolicy extends PolicyDetail {
+
+    private int engineCC;
+
+    // Constructor WITH claims history
+    public BikePolicy(String policyNum,
+                      Customer customer,
+                      int previousClaimCount,
+                      LocalDate expiryDate,
+                      int engineCC) {
+
+        super(
+                policyNum,
+                customer,
+                VehicleType.BIKE,
+                previousClaimCount,
+                expiryDate
+        );
+
+        this.engineCC = engineCC;
+    }
+
+    // Overloaded constructor WITHOUT claims history (assumes 0 claims)
+    public BikePolicy(String policyNum,
+                      Customer customer,
+                      LocalDate expiryDate,   // CHANGE: added expiryDate
+                      int engineCC) {
+
+        super(
+                policyNum,
+                customer,
+                VehicleType.BIKE,
+                expiryDate                    // CHANGE: pass expiryDate up
+        );
+
+        this.engineCC = engineCC;
+    }
+
+    public int getEngineCC() {
+        return engineCC;
+    }
+
+    @Override
+    public String getPolicyDetails() {
+
+        return "Policy "
+                + getPolicyNum()
+                + " | Customer: "
+                + getCustomer().getCustomerName()
+                + " | Status: "
+                + getStatus()
+                + " | Vehicle: "
+                + getVehicleType()
+                + " | Expires: "
+                + getExpiryDate()             // CHANGE: show expiry (optional)
+                + " | Engine CC: "
+                + engineCC;
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\model\CarPolicy.java ====================
+package model;
+
+import java.time.LocalDate;   // CHANGE: needed for expiryDate
+
+public class CarPolicy extends PolicyDetail {
+
+    private String registrationNumber;
+
+    // Constructor WITH claims history
+    public CarPolicy(String policyNum,
+                     Customer customer,
+                     int previousClaimCount,
+                     LocalDate expiryDate,
+                     String registrationNumber) {
+
+        super(
+                policyNum,
+                customer,
+                VehicleType.CAR,
+                previousClaimCount,
+                expiryDate
+        );
+
+        this.registrationNumber = registrationNumber;
+    }
+
+    // Overloaded constructor WITHOUT claims history (assumes 0 claims)
+    public CarPolicy(String policyNum,
+                     Customer customer,
+                     LocalDate expiryDate,
+                     String registrationNumber) {
+
+        super(
+                policyNum,
+                customer,
+                VehicleType.CAR,
+                expiryDate
+        );
+
+        this.registrationNumber = registrationNumber;
+    }
+
+    public String getRegistrationNumber() {
+        return registrationNumber;
+    }
+
+    @Override
+    public String getPolicyDetails() {
+
+        return "Policy "
+                + getPolicyNum()
+                + " | Customer: "
+                + getCustomer().getCustomerName()
+                + " | Status: "
+                + getStatus()
+                + " | Vehicle: "
+                + getVehicleType()
+                + " | Expires: "
+                + getExpiryDate()          // CHANGE: show expiry date
+                + " | Registration: "
+                + registrationNumber;
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\model\Customer.java ====================
+package model;
+
+public class Customer {
+
+    private String customerName;
+    private int customerAge;
+
+    public Customer(String customerName, int customerAge) {
+
+        if(customerName == null ||
+                customerName.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "Customer name cannot be blank."
+            );
+        }
+
+        if(customerAge < 18 ||
+                customerAge > 100) {
+
+            throw new IllegalArgumentException(
+                    "Age must be between 18 and 100."
+            );
+        }
+
+        this.customerName = customerName;
+        this.customerAge = customerAge;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public int getCustomerAge() {
+        return customerAge;
+    }
+
+    // Package-private method
+    boolean isAdult() {
+        return customerAge >= 18;
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\model\PolicyDetail.java ====================
+package model;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Objects;
+
+// CHANGE: import your custom exceptions (no more generic exceptions)
+import exception.InvalidPolicyDataException;
+import exception.IllegalStatusChangeException;
+import exception.RenewalNotAllowedException;
+
+public abstract class PolicyDetail {
+
+    public abstract String getPolicyDetails();
+
+    private final String policyNum;
+    private Customer customer;
+    private VehicleType vehicleType;
+    private int previousClaimCount;
+    private PolicyStatus status;
+
+    // CHANGE: every policy now has an expiry date
+    private final LocalDate expiryDate;
+
+    // CHANGE: renewal window is a shared business constant
+    private static final int RENEWAL_WINDOW_DAYS = 30;
+
+    // CHANGE: claims cap constant
+    private static final int CLAIMS_CAP = 3;
+
+    // Constructor with claims history
+    // CHANGE: now takes expiryDate and validates it
+    public PolicyDetail(String policyNum,
+                        Customer customer,
+                        VehicleType vehicleType,
+                        int previousClaimCount,
+                        LocalDate expiryDate) {
+
+        // CHANGE: expiry cannot be missing; date-past checks use the fixed reference date in tests
+        if (expiryDate == null) {
+            throw new InvalidPolicyDataException(
+                    policyNum,
+                    "expiry date is missing"
+            );
+        }
+
+        this.policyNum = policyNum;
+        this.customer = customer;
+        this.vehicleType = vehicleType;
+        this.previousClaimCount = previousClaimCount;
+        this.expiryDate = expiryDate;
+        this.status = PolicyStatus.ACTIVE;
+    }
+
+    // Overloaded constructor (no claim history)
+    // CHANGE: also takes expiryDate now
+    public PolicyDetail(String policyNum,
+                        Customer customer,
+                        VehicleType vehicleType,
+                        LocalDate expiryDate) {
+
+        this(
+                policyNum,
+                customer,
+                vehicleType,
+                0,
+                expiryDate
+        );
+    }
+
+    public String getPolicyNum() {
+        return policyNum;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public VehicleType getVehicleType() {
+        return vehicleType;
+    }
+
+    public int getPreviousClaimCount() {
+        return previousClaimCount;
+    }
+
+    public PolicyStatus getStatus() {
+        return status;
+    }
+
+    // CHANGE: getter for the new field
+    public LocalDate getExpiryDate() {
+        return expiryDate;
+    }
+
+    // CHANGE: helper now throws YOUR exception instead of IllegalStateException
+    private void ensureActive(String action) {
+
+        if (status != PolicyStatus.ACTIVE) {
+
+            throw new IllegalStatusChangeException(
+                    policyNum,
+                    "cannot " + action + " a policy that is " + status
+            );
+        }
+    }
+
+    // CHANGE: throws IllegalStatusChangeException (not IllegalStateException)
+    public void expire() {
+
+        ensureActive("expire");
+
+        status = PolicyStatus.EXPIRED;
+    }
+
+    // CHANGE: renew() now takes today's date and enforces the two new rules
+    public void renew(LocalDate today) {
+
+        // Rule: must still be ACTIVE
+        ensureActive("renew");
+
+        // Rule: claims cap â€” 3 or more must go to underwriting
+        if (previousClaimCount >= CLAIMS_CAP) {
+
+            throw new RenewalNotAllowedException(
+                    policyNum,
+                    previousClaimCount
+                            + " claims on record, "
+                            + CLAIMS_CAP
+                            + " or more must be referred to underwriting"
+            );
+        }
+
+        // Rule: renewal window â€” only in the last 30 days before expiry
+        LocalDate renewalOpens = expiryDate.minusDays(RENEWAL_WINDOW_DAYS);
+
+        if (today.isBefore(renewalOpens)) {
+
+            long daysEarly = ChronoUnit.DAYS.between(today, renewalOpens);
+
+            throw new RenewalNotAllowedException(
+                    policyNum,
+                    "renewal opens on " + renewalOpens
+                            + ", that is " + daysEarly + " days away"
+            );
+        }
+
+        status = PolicyStatus.RENEWED;
+    }
+
+    public void recordClaim() {
+
+        previousClaimCount++;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+
+        if (this == obj) {
+            return true;
+        }
+
+        if (!(obj instanceof PolicyDetail)) {
+            return false;
+        }
+
+        PolicyDetail other = (PolicyDetail) obj;
+
+        return policyNum.equals(other.policyNum);
+    }
+
+    @Override
+    public int hashCode() {
+
+        return Objects.hash(policyNum);
+    }
+
+    @Override
+    public String toString() {
+
+        return "PolicyDetail{" +
+                "policyNum='" + policyNum + '\'' +
+                ", customer=" + customer +
+                ", vehicleType=" + vehicleType +
+                ", previousClaimCount=" + previousClaimCount +
+                ", status=" + status +
+                ", expiryDate=" + expiryDate +
+                '}';
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\model\PolicyStatus.java ====================
+package model;
+
+public enum PolicyStatus {
+    ACTIVE,
+    EXPIRED,
+    RENEWED
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\model\TruckPolicy.java ====================
+package model;
+
+import java.time.LocalDate;                         // CHANGE: needed for expiryDate
+import exception.InvalidPolicyDataException;         // CHANGE: needed for the truck rule
+
+public class TruckPolicy extends PolicyDetail {
+
+    private double loadCapacityTons;
+
+    // CHANGE: minimum truck driver age lives HERE, because the rule is truck-only
+    private static final int MINIMUM_TRUCK_DRIVER_AGE = 21;
+
+    // Constructor WITH claims history
+    public TruckPolicy(String policyNum,
+                       Customer customer,
+                       int previousClaimCount,
+                       LocalDate expiryDate,
+                       double loadCapacityTons) {
+
+        super(
+                policyNum,
+                customer,
+                VehicleType.TRUCK,
+                previousClaimCount,
+                expiryDate
+        );
+
+        // THE TRUCK RULE â€” enforced by the class that owns it
+        checkDriverAge(policyNum, customer);
+
+        this.loadCapacityTons = loadCapacityTons;
+    }
+
+    // Overloaded constructor WITHOUT claims history (assumes 0 claims)
+    public TruckPolicy(String policyNum,
+                       Customer customer,
+                       LocalDate expiryDate,
+                       double loadCapacityTons) {
+
+        super(
+                policyNum,
+                customer,
+                VehicleType.TRUCK,
+                expiryDate
+        );
+
+        // THE TRUCK RULE â€” enforced here too
+        checkDriverAge(policyNum, customer);
+
+        this.loadCapacityTons = loadCapacityTons;
+    }
+
+    // CHANGE: private helper so both constructors enforce the same rule (no duplication)
+    private void checkDriverAge(String policyNum, Customer customer) {
+
+        if (customer.getCustomerAge() < MINIMUM_TRUCK_DRIVER_AGE) {
+
+            throw new InvalidPolicyDataException(
+                    policyNum,
+                    "a truck policy needs a driver of at least "
+                            + MINIMUM_TRUCK_DRIVER_AGE
+                            + ", this driver is "
+                            + customer.getCustomerAge()
+            );
+        }
+    }
+
+    public double getLoadCapacityTons() {
+        return loadCapacityTons;
+    }
+
+    @Override
+    public String getPolicyDetails() {
+
+        return "Policy "
+                + getPolicyNum()
+                + " | Customer: "
+                + getCustomer().getCustomerName()
+                + " | Status: "
+                + getStatus()
+                + " | Vehicle: "
+                + getVehicleType()
+                + " | Expires: "
+                + getExpiryDate()
+                + " | Load Capacity: "
+                + loadCapacityTons
+                + " tons";
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\model\VehicleType.java ====================
+package model;
+
+public enum VehicleType {
+    BIKE,
+    CAR,
+    TRUCK
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\service\NoClaimBonusCalculator.java ====================
+package service;
+
+import model.PolicyDetail;
+
+public class NoClaimBonusCalculator implements PremiumCalculable {
+
+    private static final double NO_CLAIM_DISCOUNT_PERCENT = 10.0;
+
+    private final PremiumCalculable wrappedCalculator;
+
+    public NoClaimBonusCalculator(PremiumCalculable wrappedCalculator) {
+
+        this.wrappedCalculator = wrappedCalculator;
+    }
+
+    @Override
+    public double calculatePremium(PolicyDetail policy) {
+
+        double finalPremium = wrappedCalculator.calculatePremium(policy);
+
+        if (policy.getPreviousClaimCount() == 0) {
+            finalPremium -= (finalPremium * NO_CLAIM_DISCOUNT_PERCENT) / 100;
+        }
+
+        return finalPremium;
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\service\PolicyFactory.java ====================
+package service;
+
+import model.BikePolicy;
+import model.CarPolicy;
+import model.Customer;
+import model.PolicyDetail;
+import model.TruckPolicy;
+
+import java.time.LocalDate;
+
+public final class PolicyFactory {
+
+    private PolicyFactory() {
+        // private constructor to prevent instantiation
+    }
+
+    public static PolicyDetail createCarPolicy(String policyNum,
+                                               Customer customer,
+                                               int previousClaimCount,
+                                               LocalDate expiryDate,
+                                               String registrationNumber) {
+        return new CarPolicy(
+                policyNum,
+                customer,
+                previousClaimCount,
+                expiryDate,
+                registrationNumber
+        );
+    }
+
+    public static PolicyDetail createTruckPolicy(String policyNum,
+                                                 Customer customer,
+                                                 int previousClaimCount,
+                                                 LocalDate expiryDate,
+                                                 double loadCapacityTons) {
+        return new TruckPolicy(
+                policyNum,
+                customer,
+                previousClaimCount,
+                expiryDate,
+                loadCapacityTons
+        );
+    }
+
+
+
+    public static PolicyDetail createBikePolicy(String policyNum,
+                                                Customer customer,
+                                                int previousClaimCount,
+                                                LocalDate expiryDate,
+                                                int engineCC) {
+        return new BikePolicy(
+                policyNum,
+                customer,
+                previousClaimCount,
+                expiryDate,
+                engineCC
+        );
+    }
+
+
+
+}
+
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\service\PolicyRegister.java ====================
+package service;
+
+import model.PolicyDetail;
+import model.VehicleType;
+import exception.DuplicatePolicyNumberException;
+import exception.PolicyNotFoundException;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+public class PolicyRegister {
+
+
+    private final Map<String, PolicyDetail> policiesByNumber = new HashMap<>();
+    private final Map<String, List<PolicyDetail>> policiesByCustomer = new HashMap<>();
+    private final Map<VehicleType, List<PolicyDetail>> policiesByVehicleType = new EnumMap<>(VehicleType.class);
+    private final TreeMap<LocalDate, List<PolicyDetail>> policiesByExpiryDate = new TreeMap<>();
+
+    private final PremiumCalculable premiumCalculator;
+
+    public PolicyRegister(PremiumCalculable premiumCalculator) {
+        this.premiumCalculator = premiumCalculator;
+    }
+
+    //policy numbers are unique
+    public void add(PolicyDetail policy) {
+
+        String number = policy.getPolicyNum();
+
+        if (policiesByNumber.containsKey(number)) {
+            throw new DuplicatePolicyNumberException(
+                    number,
+                    "a policy with this number is already registered"
+            );
+        }
+
+        policiesByNumber.put(number, policy);
+
+        String customerName = policy.getCustomer().getCustomerName();
+        policiesByCustomer
+                .computeIfAbsent(customerName, key -> new ArrayList<>())
+                .add(policy);
+
+        VehicleType vehicleType = policy.getVehicleType();
+        policiesByVehicleType
+                .computeIfAbsent(vehicleType, key -> new ArrayList<>())
+                .add(policy);
+
+        LocalDate expiryDate = policy.getExpiryDate();
+        policiesByExpiryDate
+                .computeIfAbsent(expiryDate, key -> new ArrayList<>())
+                .add(policy);
+    }
+
+    // missing lookup is an error, NEVER returns null
+    public PolicyDetail findByNumber(String number)
+            throws PolicyNotFoundException {
+
+        PolicyDetail policy = policiesByNumber.get(number);
+
+        if (policy == null) {
+            throw new PolicyNotFoundException(
+                    number,
+                    "no policy with this number"
+            );
+        }
+
+        return policy;
+    }
+
+    public List<PolicyDetail> findByCustomer(String customerName) {
+
+        List<PolicyDetail> found = policiesByCustomer.get(customerName);
+
+        if (found == null) {
+            return new ArrayList<>();
+        }
+
+        return new ArrayList<>(found);
+    }
+
+    public List<PolicyDetail> findByVehicleType(VehicleType vehicleType) {
+
+        List<PolicyDetail> found = policiesByVehicleType.get(vehicleType);
+
+        if (found == null) {
+            return new ArrayList<>();
+        }
+
+        return new ArrayList<>(found);
+    }
+
+    public List<PolicyDetail> findExpiringWithin(int days, LocalDate today) {
+
+        List<PolicyDetail> expiringSoon = new ArrayList<>();
+
+        LocalDate cutoff = today.plusDays(days);
+
+        for (Map.Entry<LocalDate, List<PolicyDetail>> entry : policiesByExpiryDate.entrySet()) {
+
+            LocalDate expiryDate = entry.getKey();
+
+            if (expiryDate.isAfter(today) && !expiryDate.isAfter(cutoff)) {
+                expiringSoon.addAll(entry.getValue());
+            }
+        }
+
+        return expiringSoon;
+    }
+
+
+
+    public List<PolicyDetail> findSimilarPolicyHolders(String policyNumber)
+            throws PolicyNotFoundException {
+
+        PolicyDetail referencePolicy = findByNumber(policyNumber);
+        String referenceCustomer = referencePolicy.getCustomer().getCustomerName();
+
+        Set<VehicleType> referencePattern = new HashSet<>();
+        for (PolicyDetail policy : policiesByCustomer.get(referenceCustomer)) {
+            referencePattern.add(policy.getVehicleType());
+        }
+
+        List<PolicyDetail> similarPolicies = new ArrayList<>();
+
+        for (Map.Entry<String, List<PolicyDetail>> entry : policiesByCustomer.entrySet()) {
+
+            String customerName = entry.getKey();
+
+            if (customerName.equals(referenceCustomer)) {
+                continue;
+            }
+
+            Set<VehicleType> customerPattern = new HashSet<>();
+            for (PolicyDetail policy : entry.getValue()) {
+                customerPattern.add(policy.getVehicleType());
+            }
+
+            if (customerPattern.equals(referencePattern)) {
+                similarPolicies.addAll(entry.getValue());
+            }
+        }
+
+        return similarPolicies;
+    }
+
+
+    public Map<VehicleType, Double> totalPremiumByVehicleType() {
+
+        Map<VehicleType, Double> totals = new EnumMap<>(VehicleType.class);
+
+        for (Map.Entry<VehicleType, List<PolicyDetail>> entry : policiesByVehicleType.entrySet()) {
+
+            double total = 0.0;
+
+            for (PolicyDetail policy : entry.getValue()) {
+                total += premiumCalculator.calculatePremium(policy);
+            }
+
+            totals.put(entry.getKey(), total);
+        }
+
+        return totals;
+    }
+
+
+    // Stream-based queries for Assignment 8
+
+    public Optional<PolicyDetail> findByPolicyNumber(String number) {
+        return Optional.ofNullable(policiesByNumber.get(number));
+    }
+
+    public List<PolicyDetail> findByCustomerName(String customerName) {
+        return policiesByNumber.values().stream()
+                .filter(policy -> policy.getCustomer().getCustomerName().equals(customerName))
+                .collect(Collectors.toList());
+    }
+
+    public double totalPremiumForVehicleType(VehicleType vehicleType) {
+        return policiesByNumber.values().stream()
+                .filter(policy -> policy.getVehicleType() == vehicleType)
+                .mapToDouble(premiumCalculator::calculatePremium)
+                .sum();
+    }
+
+    public Map<VehicleType, Long> countPoliciesByVehicleType() {
+        return policiesByNumber.values().stream()
+                .collect(Collectors.groupingBy(PolicyDetail::getVehicleType, Collectors.counting()));
+    }
+
+    public List<PolicyDetail> policiesExpiringWithin(int days, LocalDate referenceDate) {
+        LocalDate cutoff = referenceDate.plusDays(days);
+        return policiesByExpiryDate.entrySet().stream()
+                .filter(entry -> {
+                    LocalDate expiryDate = entry.getKey();
+                    return expiryDate.isAfter(referenceDate) && !expiryDate.isAfter(cutoff);
+                })
+                .flatMap(entry -> entry.getValue().stream())
+                .sorted(Comparator.comparing(PolicyDetail::getExpiryDate))
+                .collect(Collectors.toList());
+    }
+
+    public Optional<String> customerWithMostPolicies() {
+        return policiesByCustomer.entrySet().stream()
+                .max(Comparator.comparingLong(entry -> entry.getValue().size()))
+                .map(Map.Entry::getKey);
+    }
+
+    public List<PolicyDetail> top5ByPremium() {
+        return policiesByNumber.values().stream()
+                .sorted(Comparator.comparingDouble(premiumCalculator::calculatePremium).reversed())
+                .limit(5)
+                .collect(Collectors.toList());
+    }
+
+    // Handy for looping over all stored policies
+    public Collection<PolicyDetail> getAllPolicies() {
+        return policiesByNumber.values();
+    }
+
+    public int size() {
+        return policiesByNumber.size();
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\service\PolicyValidator.java ====================
+package service;
+
+import model.Customer;
+import model.PolicyDetail;
+import model.VehicleType;
+
+// CHANGE: use your custom exception, not IllegalArgumentException
+import exception.InvalidPolicyDataException;
+
+public class PolicyValidator {
+
+    private static final int MINIMUM_AGE = 18;
+    private static final int MAXIMUM_AGE = 100;
+
+    public void validatePolicyCount(int count) {
+
+        if (count <= 0) {
+
+            // CHANGE: policy number unknown here, so pass null
+            throw new InvalidPolicyDataException(
+                    null,
+                    "number of policies must be greater than 0"
+            );
+        }
+    }
+
+    public void validatePolicyNumber(String policyNum) {
+
+        if (policyNum == null || policyNum.trim().isEmpty()) {
+
+            throw new InvalidPolicyDataException(
+                    policyNum,
+                    "policy number cannot be empty"
+            );
+        }
+
+        if (!policyNum.matches("[A-Za-z0-9-]+")) {
+
+            throw new InvalidPolicyDataException(
+                    policyNum,
+                    "policy number must be alphanumeric"
+            );
+        }
+    }
+
+    public void validateAge(int age) {
+
+        if (age < MINIMUM_AGE || age > MAXIMUM_AGE) {
+
+            throw new InvalidPolicyDataException(
+                    null,
+                    "age must be between " + MINIMUM_AGE
+                            + " and " + MAXIMUM_AGE
+                            + ", got " + age
+            );
+        }
+    }
+
+    public void validateVehicleType(VehicleType vehicleType) {
+
+        if (vehicleType == null) {
+
+            throw new InvalidPolicyDataException(
+                    null,
+                    "vehicle type cannot be null"
+            );
+        }
+    }
+
+    public void validateClaimCount(int claimCount) {
+
+        if (claimCount < 0) {
+
+            throw new InvalidPolicyDataException(
+                    null,
+                    "claim count cannot be negative, got " + claimCount
+            );
+        }
+    }
+
+    // CHANGE: isValid() boolean method REMOVED
+    // A boolean tells the caller *that* something failed, not *why*.
+    // Throwing carries the reason + policy number all the way up.
+
+    public void validatePolicy(PolicyDetail policy) {
+
+        if (policy == null) {
+
+            throw new InvalidPolicyDataException(
+                    null,
+                    "policy cannot be null"
+            );
+        }
+
+        validatePolicyNumber(policy.getPolicyNum());
+
+        Customer customer = policy.getCustomer();
+
+        if (customer == null) {
+
+            throw new InvalidPolicyDataException(
+                    policy.getPolicyNum(),
+                    "customer cannot be null"
+            );
+        }
+
+        validateAge(customer.getCustomerAge());
+
+        validateVehicleType(policy.getVehicleType());
+
+        validateClaimCount(policy.getPreviousClaimCount());
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\service\PremiumCalculable.java ====================
+package service;
+
+import model.PolicyDetail;
+
+public interface PremiumCalculable {
+    double calculatePremium(PolicyDetail policy);
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\com.wipfli.insurance.policy\service\StandardPremiumCalculator.java ====================
+package service;
+
+import model.PolicyDetail;
+import model.VehicleType;
+
+public class StandardPremiumCalculator implements PremiumCalculable {
+
+    private static final int YOUNG_DRIVER_AGE_LIMIT = 25;
+    private static final double YOUNG_DRIVER_LOADING_PERCENT = 20.0;
+    private static final double EXPERIENCED_DRIVER_LOADING_PERCENT = 0.0;
+    private static final int CLAIM_SURCHARGE_PER_CLAIM = 150;
+
+    @Override
+    public double calculatePremium(PolicyDetail policy) {
+
+        int basePremium = getBasePremium(policy.getVehicleType());
+
+        double finalPremium = basePremium;
+
+        if (isYoungDriver(policy.getCustomer()
+                .getCustomerAge())) {
+            finalPremium += (basePremium * YOUNG_DRIVER_LOADING_PERCENT) / 100;
+        } else {
+            finalPremium += (basePremium * EXPERIENCED_DRIVER_LOADING_PERCENT) / 100;
+        }
+
+        finalPremium += policy.getPreviousClaimCount() * CLAIM_SURCHARGE_PER_CLAIM;
+
+        return finalPremium;
+    }
+
+    private int getBasePremium(VehicleType vehicleType) {
+
+        switch (vehicleType) {
+            case BIKE:
+                return 300;
+
+            case CAR:
+                return 500;
+
+            case TRUCK:
+                return 800;
+
+            default:
+                throw new IllegalArgumentException("Invalid vehicle type.");
+        }
+    }
+
+    private boolean isYoungDriver(int age) {
+        return age <= YOUNG_DRIVER_AGE_LIMIT;
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\test\fixtures\TestFixtures.java ====================
+package fixtures;
+
+import model.PolicyDetail;
+import model.Customer;
+import service.PolicyRegister;
+import service.PolicyFactory;
+import service.PremiumCalculable;
+import service.StandardPremiumCalculator;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Fixed, repeatable test dataset from Assignment 8.
+ * REFERENCE_DATE is used for all expiry-relative queries so tests never depend on LocalDate.now().
+ */
+public final class TestFixtures {
+
+    public static final LocalDate REFERENCE_DATE = LocalDate.of(2026, 8, 9);
+
+    private TestFixtures() {
+        // utility class
+    }
+
+    public static Customer raviKumar() {
+        return new Customer("Ravi Kumar", 22);
+    }
+
+    public static Customer meenaIyer() {
+        return new Customer("Meena Iyer", 34);
+    }
+
+    public static Customer ajayVerma() {
+        return new Customer("Ajay Verma", 41);
+    }
+
+    public static Customer snehaRao() {
+        return new Customer("Sneha Rao", 29);
+    }
+
+    public static PolicyDetail pol2001() {
+        return PolicyFactory.createCarPolicy(
+                "POL-2001",
+                raviKumar(),
+                1,
+                LocalDate.of(2026, 8, 15),
+                "KA-05-1234"
+        );
+    }
+
+    public static PolicyDetail pol2002() {
+        return PolicyFactory.createTruckPolicy(
+                "POL-2002",
+                raviKumar(),
+                0,
+                LocalDate.of(2026, 9, 1),
+                12.5
+        );
+    }
+
+    public static PolicyDetail pol2003() {
+        return PolicyFactory.createBikePolicy(
+                "POL-2003",
+                meenaIyer(),
+                2,
+                LocalDate.of(2026, 8, 20),
+                150
+        );
+    }
+
+    public static PolicyDetail pol2004() {
+        return PolicyFactory.createCarPolicy(
+                "POL-2004",
+                ajayVerma(),
+                0,
+                LocalDate.of(2027, 1, 10),
+                "MH-12-5678"
+        );
+    }
+
+    public static PolicyDetail pol2005() {
+        return PolicyFactory.createBikePolicy(
+                "POL-2005",
+                snehaRao(),
+                0,
+                LocalDate.of(2026, 8, 25),
+                125
+        );
+    }
+
+    public static PolicyDetail pol2006() {
+        return PolicyFactory.createCarPolicy(
+                "POL-2006",
+                raviKumar(),
+                3,
+                LocalDate.of(2026, 12, 1),
+                "TN-09-9012"
+        );
+    }
+
+    public static List<PolicyDetail> allPolicies() {
+        return Arrays.asList(
+                pol2001(),
+                pol2002(),
+                pol2003(),
+                pol2004(),
+                pol2005(),
+                pol2006()
+        );
+    }
+
+    public static PolicyRegister seededRegister(PremiumCalculable calculator) {
+        PolicyRegister register = new PolicyRegister(calculator);
+        for (PolicyDetail policy : allPolicies()) {
+            register.add(policy);
+        }
+        return register;
+    }
+
+    public static PolicyRegister seededRegister() {
+        return seededRegister(new StandardPremiumCalculator());
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\test\service\NoClaimBonusCalculatorTest.java ====================
+package service;
+
+import fixtures.TestFixtures;
+import model.PolicyDetail;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class NoClaimBonusCalculatorTest {
+
+    private NoClaimBonusCalculator calculator;
+    private StandardPremiumCalculator standardCalculator;
+
+    @BeforeEach
+    void setUp() {
+        standardCalculator = new StandardPremiumCalculator();
+        calculator = new NoClaimBonusCalculator(standardCalculator);
+    }
+
+    @Test
+    void policyWithNoClaims_appliesTenPercentDiscountOnTopOfStandardCalculation() {
+        PolicyDetail policy = TestFixtures.pol2004();
+        double standardPremium = standardCalculator.calculatePremium(policy);
+        double premium = calculator.calculatePremium(policy);
+        assertEquals(standardPremium * 0.90, premium, 0.01);
+    }
+
+    @Test
+    void policyWithClaims_doesNotApplyDiscount() {
+        PolicyDetail policy = TestFixtures.pol2001();
+        double standardPremium = standardCalculator.calculatePremium(policy);
+        double premium = calculator.calculatePremium(policy);
+        assertEquals(standardPremium, premium, 0.01);
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\test\service\PolicyRegisterTest.java ====================
+package service;
+
+import exception.DuplicatePolicyNumberException;
+import exception.PolicyBusinessException;
+import exception.PolicyNotFoundException;
+import fixtures.TestFixtures;
+import model.PolicyDetail;
+import model.VehicleType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class PolicyRegisterTest {
+
+    private PolicyRegister register;
+
+    @BeforeEach
+    void setUp() {
+        register = TestFixtures.seededRegister();
+    }
+
+    @Test
+    void findByPolicyNumber_hitAndMiss_worksWithOptional() {
+        Optional<PolicyDetail> hit = register.findByPolicyNumber("POL-2001");
+        Optional<PolicyDetail> miss = register.findByPolicyNumber("POL-9999");
+
+
+        assertTrue(hit.isPresent());
+        assertEquals("POL-2001", hit.get().getPolicyNum());
+        assertTrue(miss.isEmpty());
+    }
+
+    @Test
+    void countPoliciesByVehicleType_groupsFixedDatasetCorrectly() {
+        Map<VehicleType, Long> counts = register.countPoliciesByVehicleType();
+        assertEquals(3L, counts.get(VehicleType.CAR));
+        assertEquals(2L, counts.get(VehicleType.BIKE));
+        assertEquals(1L, counts.get(VehicleType.TRUCK));
+    }
+
+    @Test
+    void policiesExpiringWithin16DaysOfReferenceDate_returnsExpectedPolicies() {
+        List<PolicyDetail> expiring = register.policiesExpiringWithin(16, TestFixtures.REFERENCE_DATE);
+        assertEquals(3, expiring.size());
+        assertEquals("POL-2001", expiring.get(0).getPolicyNum());
+        assertEquals("POL-2003", expiring.get(1).getPolicyNum());
+        assertEquals("POL-2005", expiring.get(2).getPolicyNum());
+    }
+
+    @Test
+    void exceptionHierarchy_duplicateNumberIsUnchecked_and_missingNumberIsChecked() {
+        assertThrows(PolicyBusinessException.class,
+                () -> register.add(TestFixtures.pol2001()));
+        assertThrows(PolicyNotFoundException.class,
+                () -> register.findByNumber("POL-9999"));
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\test\service\PolicyValidatorTest.java ====================
+package service;
+
+import
+        exception.InvalidPolicyDataException;
+import fixtures.TestFixtures;
+import service.PolicyFactory;
+import model.Customer;
+import model.PolicyDetail;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class PolicyValidatorTest {
+
+    private PolicyValidator validator;
+
+    @BeforeEach
+    void setUp() {
+        validator = new PolicyValidator();
+    }
+
+    @Test
+    void validPolicy_passesWithoutThrowing() {
+        PolicyDetail policy = TestFixtures.pol2004();
+        assertDoesNotThrow(() -> validator.validatePolicy(policy));
+    }
+
+    @Test
+    void nullPolicy_throwsInvalidPolicyDataException() {
+        assertThrows(InvalidPolicyDataException.class,
+                () -> validator.validatePolicy(null));
+    }
+
+    @Test
+    void emptyPolicyNumber_throwsInvalidPolicyDataException() {
+        PolicyDetail policy = PolicyFactory.createCarPolicy(
+                "   ",
+                new Customer("Test", 30),
+                0,
+                LocalDate.of(2026, 12, 1),
+                "REG-123"
+        );
+        assertThrows(InvalidPolicyDataException.class,
+                () -> validator.validatePolicy(policy));
+    }
+}
+
+==================== C:\Users\Gaurav\OneDrive\Desktop\PolicyCenter\test\service\StandardPremiumCalculatorTest.java ====================
+package service;
+
+import fixtures.TestFixtures;
+import model.PolicyDetail;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class StandardPremiumCalculatorTest {
+
+    private StandardPremiumCalculator calculator;
+
+    @BeforeEach
+    void setUp() {
+        calculator = new StandardPremiumCalculator();
+    }
+
+    @Test
+    void carPolicy_youngDriverWithOneClaim_returns750() {
+        PolicyDetail policy = TestFixtures.pol2001();
+        double premium = calculator.calculatePremium(policy);
+        assertEquals(750.0, premium, 0.01);
+    }
+
+    @Test
+    void bikePolicy_experiencedDriverWithTwoClaims_returns600() {
+        PolicyDetail policy = TestFixtures.pol2003();
+        double premium = calculator.calculatePremium(policy);
+        assertEquals(600.0, premium, 0.01);
+    }
+
+    @Test
+    void truckPolicy_youngDriverWithNoClaims_returns960() {
+        PolicyDetail policy = TestFixtures.pol2002();
+        double premium = calculator.calculatePremium(policy);
+        assertEquals(960.0, premium, 0.01);
+    }
+}
+
